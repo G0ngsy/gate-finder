@@ -1,6 +1,6 @@
-streamlit
+streamlit>=1.49,<2
 google-generativeai
 python-dotenv
 requests
-pandas
 pillow
+tzdata
