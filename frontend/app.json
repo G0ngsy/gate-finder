@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "GateFinder",
+    "slug": "gate-finder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./public/icon-512.png",
+    "android": {
+      "package": "com.g0ngsy.gatefinder"
+    },
+    "ios": {
+      "bundleIdentifier": "com.g0ngsy.gatefinder",
+      "supportsTablet": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/icon-192.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "항공권 사진을 선택해 편명을 확인합니다.",
+          "cameraPermission": "항공권을 촬영해 편명을 확인합니다.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

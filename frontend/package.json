@@ -1,0 +1,31 @@
+{
+  "name": "gate-finder-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web --port 8081",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "typecheck": "tsc --noEmit",
+    "build:web": "expo export --platform web && node scripts/pwa.mjs",
+    "preview": "serve dist -l 8080",
+    "test:pwa": "node --test scripts/pwa.test.mjs"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~55.0.0",
+    "expo": "~55.0.0",
+    "expo-image-picker": "~55.0.0",
+    "expo-status-bar": "~55.0.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.10",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "serve": "^14.2.4",
+    "typescript": "~5.9.2"
+  }
+}

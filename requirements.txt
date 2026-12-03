@@ -1,6 +1,4 @@
+-r backend/requirements.txt
 streamlit>=1.49,<2
+# Legacy Streamlit app only; the FastAPI backend uses google-genai.
 google-generativeai
-python-dotenv
-requests
-pillow
-tzdata
