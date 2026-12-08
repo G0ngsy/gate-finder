@@ -4,7 +4,7 @@
 
 ## 목적과 구조
 
-GateFinder의 기본 화면을 Streamlit에서 Expo + React Native로 전환한다. 하나의 TypeScript 프로젝트로 Android·iOS·웹을 지원하고, 웹에는 설치용 PWA 설정을 추가한다. 기존 Streamlit 앱은 비교·회귀 검증용으로 남긴다.
+GateFinder의 기본 화면을 Expo + React Native로 전환한다. 하나의 TypeScript 프로젝트로 Android·iOS·웹을 지원하고, 웹에는 설치용 PWA 설정을 추가한다. 2026-12-08 기준 기존 Streamlit 화면·진단 도구·의존성·전용 테스트는 제거했으며 Expo 화면과 FastAPI 서버만 사용한다.
 
 ```text
 Expo / React Native / 웹 PWA
@@ -58,7 +58,7 @@ FastAPI (backend/main.py)
 
 ## 검증 기준
 
-- 기존 API 단위 테스트와 Streamlit 회귀 테스트 유지.
+- 공항 API 단위 테스트와 FastAPI 테스트, 프론트 상태 전이 테스트를 유지한다.
 - FastAPI TestClient로 날짜/편명 검증, 누락 키, 공급자 실패, 이미지 제한, 분석 응답 계약, 복수 운항 결과 검증.
 - TypeScript 검사, Expo 의존성 검사, 웹 프로덕션 내보내기, PWA 산출물 및 `npm run test:pwa` 캐시 회귀 검사.
 - 브라우저에서 화면 렌더링, 직접 입력 → API 응답 → 결과/오류 표시를 확인한다.

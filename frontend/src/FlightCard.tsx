@@ -1,43 +1,33 @@
 import React from 'react';
-import { Image, Linking, StyleSheet, Text, View } from 'react-native';
-import { colors, Action, Notice } from './ui';
+import { StyleSheet, Text, View } from 'react-native';
+import { Notice, colors } from './ui';
 import { formatTime, type Flight } from './api';
 
-const maps: Record<string, ReturnType<typeof require>> = {
-  t1: require('../assets/map_t1.png'), t2: require('../assets/map_t2.png'), con: require('../assets/map_con.png'),
-};
-
-export function FlightCard({ flight, ticketGate, checkedAt, day, onLinkError }: { flight: Flight; ticketGate: string; checkedAt: string; day: string; onLinkError: () => void }) {
-  const changed = Boolean(ticketGate.trim() && flight.gate && ticketGate.trim() !== flight.gate);
-  const source = flight.map_key ? maps[flight.map_key] : null;
-  return <View style={styles.stack}>
-    <View style={styles.ticket}>
-      <View style={styles.ticketTop}><Text style={styles.eyebrow}>YOUR FLIGHT</Text><Text style={styles.status}>{flight.status}</Text></View>
-      <Text style={styles.flight}>{flight.flight_no}</Text>
-      <View style={styles.route}><View><Text style={styles.code}>ICN</Text><Text style={styles.small}>인천국제공항</Text></View><Text style={styles.plane}>✈</Text><View style={{ flex: 1 }}><Text style={styles.destination}>{flight.destination || '목적지 미확인'}</Text><Text style={styles.small}>{day} 출발</Text></View></View>
-      <View style={styles.divider} />
-      <View style={styles.details}><View style={{ flex: 1 }}><Text style={styles.small}>탑승구</Text><Text style={styles.gate}>{flight.gate || '미정'}</Text></View><View style={{ flex: 1 }}><Text style={styles.small}>터미널</Text><Text style={styles.value}>{flight.terminal}</Text></View></View>
-      <View style={styles.details}><View style={{ flex: 1 }}><Text style={styles.small}>예정 출발</Text><Text style={styles.value}>{formatTime(flight.scheduled_at)}</Text></View><View style={{ flex: 1 }}><Text style={styles.small}>변경 시각</Text><Text style={styles.value}>{formatTime(flight.estimated_at)}</Text></View></View>
-      <Text style={styles.timestamp}>조회 {new Date(checkedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} KST · 수동 갱신</Text>
+export function FlightCard({ flight, ticketGate, previousGate, stale, day }: { flight: Flight; ticketGate: string; previousGate: string | null; stale: boolean; day: string }) {
+  const before = previousGate || ticketGate.trim();
+  const changed = Boolean(before && flight.gate && before !== flight.gate);
+  return <View style={{ gap: 16 }}>
+    {stale ? <Notice error>이전 정보입니다. 최신 정보를 확인하지 못했어요. 아래 마지막 조회 시각을 확인하고 다시 새로고침해주세요.</Notice> : null}
+    {changed ? <Notice error>{previousGate ? '직전 조회' : '티켓'} 탑승구 {before} → {flight.gate}번. 탑승구가 변경됐어요. 전광판과 항공사 안내를 확인해주세요.</Notice> : null}
+    <View style={s.ticket}>
+      <View style={s.top}><Text style={s.flight}>{flight.flight_no}</Text><Text style={s.status}>{flight.status}</Text></View>
+      <View style={s.route}><Text style={s.airport}>ICN</Text><Text style={s.plane}>✈</Text><Text style={s.destination}>{flight.destination || '목적지 미확인'}</Text></View>
+      <Text style={s.terminal}>{flight.terminal}</Text>
+      <View style={s.gateBlock}><Text accessibilityLabel={`탑승구 ${flight.gate || '미정'}`} style={s.gate}>{flight.gate || '미정'}</Text><Text style={s.gateLabel}>탑승구</Text></View>
+      <View style={s.dash} />
+      <View style={s.times}><View><Text style={s.small}>{day} · 예정 출발</Text><Text style={s.time}>{formatTime(flight.scheduled_at)}</Text></View><View><Text style={s.small}>변경 시각</Text><Text style={s.time}>{formatTime(flight.estimated_at)}</Text></View></View>
+      <View style={[s.notch, { left: -12 }]} /><View style={[s.notch, { right: -12 }]} />
     </View>
-    {changed ? <Notice error>티켓 {ticketGate}번 → 최신 {flight.gate}번. 탑승구가 다릅니다. 전광판과 항공사 안내를 확인해주세요.</Notice> : null}
-    {!flight.gate ? <Notice>아직 탑승구가 배정되지 않았습니다. 출발 전 다시 확인해주세요.</Notice> : null}
-    <View style={styles.mapCard}><Text style={styles.mapTitle}>공항에서 길 찾기</Text><Text style={styles.mapCopy}>실제 보행 경로는 준비 중입니다. 공식 지도에서 {flight.gate ? `${flight.gate}번 게이트` : '탑승구'}를 직접 검색해주세요.</Text>
-      {source ? <Image source={source} resizeMode="contain" accessibilityLabel={`${flight.terminal} 참고 지도`} style={styles.map} /> : <Notice>터미널을 확인하지 못해 참고 지도를 표시하지 않습니다.</Notice>}
-      <Text style={styles.small}>참고 지도 · 현재 위치와 경로를 표시하지 않으며 최신 배치와 다를 수 있습니다.</Text>
-      <Action label="공식 공항 지도 열기 ↗" secondary onPress={() => { Linking.openURL('https://www.airport.kr/geomap/ap_ko/view.do#/search').catch(onLinkError); }} />
-    </View>
+    {!flight.gate ? <Notice>탑승구가 아직 정해지지 않았어요. 출발 전에 다시 확인해주세요.</Notice> : null}
   </View>;
 }
 
-const styles = StyleSheet.create({
-  stack: { gap: 18 }, ticket: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 26, gap: 18 },
-  ticketTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, eyebrow: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 2 },
-  status: { color: '#32644F', backgroundColor: '#E9F5EE', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, fontSize: 12, fontWeight: '600' },
-  flight: { fontSize: 30, fontWeight: '800', color: colors.ink }, route: { flexDirection: 'row', alignItems: 'center', gap: 22 },
-  code: { color: colors.ink, fontSize: 34, fontWeight: '800', letterSpacing: -1 }, plane: { fontSize: 28, color: '#4A8B74' }, destination: { color: colors.ink, fontSize: 23, fontWeight: '700' },
-  small: { fontSize: 12, color: colors.muted, lineHeight: 19 }, divider: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: '#CCD8D1', marginVertical: 4 },
-  details: { flexDirection: 'row', alignItems: 'center', gap: 20 }, gate: { fontSize: 46, fontWeight: '800', color: colors.ink }, value: { fontSize: 17, fontWeight: '700', color: colors.ink, marginTop: 5 },
-  timestamp: { color: colors.muted, fontSize: 11, lineHeight: 18 }, mapCard: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 24, gap: 14 },
-  mapTitle: { color: colors.ink, fontSize: 20, fontWeight: '700' }, mapCopy: { color: colors.muted, fontSize: 13, lineHeight: 22 }, map: { width: '100%', height: 240, borderRadius: 12, backgroundColor: '#F7F9F6' },
+const s = StyleSheet.create({
+  ticket: { backgroundColor: colors.blue, borderRadius: 26, padding: 26, gap: 18, overflow: 'hidden' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }, flight: { color: '#FFFFFF', fontSize: 20, fontWeight: '800' },
+  status: { color: '#FFFFFF', backgroundColor: '#1740B5', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, fontSize: 12, fontWeight: '600' },
+  route: { flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }, airport: { fontSize: 28, color: '#FFFFFF', fontWeight: '700' }, plane: { fontSize: 24, color: '#FFD1AC' }, destination: { color: '#FFFFFF', fontSize: 24, fontWeight: '700', flexShrink: 1 },
+  terminal: { color: '#FFFFFF', fontSize: 15, textAlign: 'center', marginTop: 8 }, gateBlock: { alignItems: 'center', gap: 2 }, gate: { fontSize: 88, lineHeight: 104, fontWeight: '800', color: '#FFFFFF', letterSpacing: -3 }, gateLabel: { color: '#FFFFFF', fontSize: 14 },
+  dash: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: '#A9C1FF', marginTop: 8 }, times: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }, small: { color: '#EDF3FF', fontSize: 12 }, time: { color: '#FFFFFF', fontSize: 23, fontWeight: '700', marginTop: 6 },
+  notch: { position: 'absolute', top: '68%', width: 24, height: 24, borderRadius: 12, backgroundColor: colors.paper },
 });

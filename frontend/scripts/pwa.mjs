@@ -11,12 +11,12 @@ async function files(folder, prefix = '') {
 }
 let html = await readFile(new URL('index.html', directory), 'utf8');
 html = html.replace('<html lang="en">', '<html lang="ko">');
-html = html.replace('</head>', '<meta name="theme-color" content="#102C3A"><meta name="description" content="항공권 또는 편명으로 인천공항 최신 게이트를 확인하세요."><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"></head>');
+html = html.replace('</head>', '<meta name="theme-color" content="#FFFCF7"><meta name="description" content="항공권 또는 편명으로 인천공항 최신 게이트를 확인하세요."><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"></head>');
 html = html.replace('</body>', '<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script></body>');
 await writeFile(new URL('index.html', directory), html);
 await writeFile(new URL('manifest.webmanifest', directory), JSON.stringify({
   name: 'GateFinder · 인천공항 게이트 안내', short_name: 'GateFinder', lang: 'ko',
-  start_url: '/', scope: '/', display: 'standalone', background_color: '#102C3A', theme_color: '#102C3A',
+  start_url: '/', scope: '/', display: 'standalone', background_color: '#FFFCF7', theme_color: '#FFFCF7',
   icons: [192, 512].map(size => ({ src: `/icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' })),
 }));
 const buildFiles = (await files(directory)).filter(file => !/\.(map)$/.test(file) && file !== '/sw.js');

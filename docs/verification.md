@@ -1,5 +1,7 @@
 # 검증 결과
 
+> 아래는 이전 구현 시점의 검증 기록이다. 현재 Expo UI와 Streamlit 제거 후 검증은 [2026-12-08 기록](travel-ui-verification.md)을 참고한다.
+
 검증일: 2026-12-03
 
 - Python 3.10.11 / Streamlit 1.65.0

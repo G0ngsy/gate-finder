@@ -7,8 +7,9 @@
 - `frontend/`: Expo SDK 55, React Native, TypeScript
 - `backend/`: FastAPI, 서버 측 사진 분석
 - `airport.py`: 공공데이터포털 조회·응답 파싱
-- `app.py`: 기존 Streamlit 앱 (회귀 검증용)
 - [전환 기획·구조·실행·검증 안내](docs/expo-fastapi-migration.md)
+- [밝은 여행 테마·화면 구성 기획서](docs/travel-ui-plan.md)
+- [여행 테마 UI 검증 결과](docs/travel-ui-verification.md)
 
 ## 서버 실행
 
@@ -52,13 +53,15 @@ PWA는 HTTPS 또는 localhost에서 설치할 수 있습니다. 정적 화면만
 ## 검증
 
 ```sh
-# 루트: 기존 Streamlit 회귀 테스트까지 실행하려면 기존 의존성도 설치
+# 루트: FastAPI 및 공항 API 테스트
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
 # frontend
 npm run typecheck
+npm run test:flow
 npx expo install --check
 npm run build:web
+npm run test:pwa
 ```
 
 공개 운영 서버에는 인증·요청 제한·비용 제한이 추가로 필요합니다. 기존 지도 이미지의 원출처·재사용 권한·최신성은 확인 전입니다. 실제 인증키/API와 실기기 검증 범위는 [검증 기록](docs/verification.md)을 참고하세요.
